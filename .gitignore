@@ -1,0 +1,27 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local Data & Caches
+/tmp/
+chroma_db/
+local_chroma/
+fastembed_cache/
+screenshots/
+*.db
+*.sqlite
+*.sqlite3

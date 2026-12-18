@@ -1,0 +1,16 @@
+name: Neo4j AuraDB Keep-Alive
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC to keep Neo4j AuraDB Free permanently awake
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping PulseGraph Keep-Alive Endpoint
+        run: |
+          curl -fsS -X POST "${{ secrets.APP_URL }}/api/keepalive" \
+            -H "X-Admin-Key: ${{ secrets.ADMIN_INGEST_KEY }}"

@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/askconsole.tsx","./src/components/graphexplorer.tsx","./src/components/ingestionauditlog.tsx","./src/components/sentimentledger.tsx","./src/components/statusbar.tsx"],"version":"5.9.3"}

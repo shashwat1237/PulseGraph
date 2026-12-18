@@ -1,0 +1,22 @@
+services:
+  pulsegraph:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pulsegraph
+    ports:
+      - "${PORT:-7860}:7860"
+    env_file:
+      - .env
+    environment:
+      - PORT=7860
+      - CHROMA_PERSIST_DIR=/tmp/chroma_db
+      - FASTEMBED_CACHE_PATH=/tmp/fastembed_cache
+    volumes:
+      - chroma_data:/tmp/chroma_db
+      - fastembed_cache:/tmp/fastembed_cache
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  fastembed_cache:
