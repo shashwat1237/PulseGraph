@@ -34,19 +34,12 @@ export const api = {
 
   getIngestStatus: () => requestJson<IngestStatusResponse>('/api/ingest/status'),
 
-  triggerIngest: (maxArticles: number, adminKey?: string) => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    if (adminKey && adminKey.trim()) {
-      headers['X-Admin-Key'] = adminKey.trim();
-    }
-    return requestJson<IngestAcceptedResponse>('/api/ingest', {
+  triggerIngest: (maxArticles: number) =>
+    requestJson<IngestAcceptedResponse>('/api/ingest', {
       method: 'POST',
-      headers,
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ max_articles: maxArticles }),
-    });
-  },
+    }),
 
   askHybridRag: (question: string, topK = 6) =>
     requestJson<AskResponse>('/api/ask', {

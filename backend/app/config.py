@@ -67,7 +67,6 @@ class Settings(BaseSettings):
     CF_EMBEDDING_MODEL: str = "@cf/baai/bge-small-en-v1.5"
 
     CHROMA_PERSIST_DIR: str = "/tmp/chroma_db"
-    ADMIN_INGEST_KEY: str = ""
 
     INGEST_MAX_ARTICLES: int = Field(default=20, ge=1, le=50)
     INGEST_DELAY_SECONDS: float = Field(default=6.5, ge=0.0, le=60.0)
@@ -76,7 +75,7 @@ class Settings(BaseSettings):
     MIN_VECTOR_SIMILARITY: float = Field(default=0.25, ge=0.0, le=1.0)
     PORT: int = Field(default=7860, ge=1, le=65535)
 
-    @field_validator("ADMIN_INGEST_KEY", "HF_TOKEN", "CF_ACCOUNT_ID", "CF_API_TOKEN", mode="before")
+    @field_validator("HF_TOKEN", "CF_ACCOUNT_ID", "CF_API_TOKEN", mode="before")
     @classmethod
     def _strip_optional_strings(cls, value: Optional[str]) -> Optional[str]:
         if isinstance(value, str):

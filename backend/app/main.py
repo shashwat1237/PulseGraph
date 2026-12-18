@@ -4,10 +4,9 @@ import asyncio
 from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
-import time
 from typing import Optional
 
-from fastapi import FastAPI, Header, HTTPException, Query, status
+from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -39,8 +38,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-_COOLDOWN_SECONDS = 300.0
-
 
 def _resolve_frontend_dist() -> Path:
     docker_dist = Path("/app/frontend/dist")
@@ -51,16 +48,13 @@ def _resolve_frontend_dist() -> Path:
 
 async def _run_guarded_ingestion(app: FastAPI, max_articles: int) -> None:
     async with app.state.ingest_lock:
-        try:
-            await run_live_ingestion(
-                max_articles=max_articles,
-                settings=app.state.settings,
-                neo4j_store=app.state.neo4j_store,
-                chroma_store=app.state.chroma_store,
-                status=app.state.ingest_status,
-            )
-        finally:
-            app.state.last_ingest_finished_monotonic = time.monotonic()
+        await run_live_ingestion(
+            max_articles=max_articles,
+            settings=app.state.settings,
+            neo4j_store=app.state.neo4j_store,
+            chroma_store=app.state.chroma_store,
+            status=app.state.ingest_status,
+        )
 
 
 @asynccontextmanager
@@ -69,7 +63,6 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.ingest_lock = asyncio.Lock()
     app.state.ingest_status = IngestStatusResponse(status="idle")
-    app.state.last_ingest_finished_monotonic = 0.0
     app.state.hydrated_from_neo4j_count = 0
     app.state.bg_tasks = set()
 
@@ -130,30 +123,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-def _authorize_admin_or_cooldown(
-    settings: Settings,
-    x_admin_key: Optional[str],
-    *,
-    enforce_cooldown: bool = False,
-    last_finished_monotonic: float = 0.0,
-) -> None:
-    if settings.ADMIN_INGEST_KEY:
-        if not x_admin_key or x_admin_key != settings.ADMIN_INGEST_KEY:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or missing X-Admin-Key header.",
-            )
-    elif enforce_cooldown and last_finished_monotonic > 0.0:
-        elapsed = time.monotonic() - last_finished_monotonic
-        if elapsed < _COOLDOWN_SECONDS:
-            retry_after = int(_COOLDOWN_SECONDS - elapsed) + 1
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Ingestion cooldown active. Retry in {retry_after} seconds.",
-                headers={"Retry-After": str(retry_after)},
-            )
 
 
 @app.get("/api/health", response_model=HealthResponse)
@@ -229,17 +198,8 @@ async def get_stats() -> StatsResponse:
     response_model=IngestAcceptedResponse,
     status_code=status.HTTP_202_ACCEPTED,
 )
-async def trigger_ingest(
-    payload: IngestRequest,
-    x_admin_key: Optional[str] = Header(default=None, alias="X-Admin-Key"),
-) -> IngestAcceptedResponse:
+async def trigger_ingest(payload: IngestRequest) -> IngestAcceptedResponse:
     settings: Settings = app.state.settings
-    _authorize_admin_or_cooldown(
-        settings,
-        x_admin_key,
-        enforce_cooldown=True,
-        last_finished_monotonic=app.state.last_ingest_finished_monotonic,
-    )
 
     if app.state.ingest_lock.locked() or app.state.ingest_status.status == "running":
         raise HTTPException(
@@ -323,10 +283,7 @@ async def list_articles(
 
 
 @app.post("/api/keepalive", response_model=KeepaliveResponse)
-async def keepalive(
-    x_admin_key: Optional[str] = Header(default=None, alias="X-Admin-Key"),
-) -> KeepaliveResponse:
-    _authorize_admin_or_cooldown(app.state.settings, x_admin_key)
+async def keepalive() -> KeepaliveResponse:
     res = await app.state.neo4j_store.write_keepalive()
     return KeepaliveResponse(
         status="alive",

@@ -44,7 +44,7 @@ flowchart LR
 ### 1. Environment Variables
 ```bash
 cp .env.example .env
-# Populate GROQ_API_KEY, NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, ADMIN_INGEST_KEY
+# Populate GROQ_API_KEY, NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD
 ```
 
 ### 2. Run Backend (FastAPI)
@@ -91,7 +91,6 @@ docker compose up --build
    - `NEO4J_USERNAME`
    - `NEO4J_PASSWORD`
    - `EMBEDDING_MODE=local_onnx`
-   - `ADMIN_INGEST_KEY`
    - `INGEST_DELAY_SECONDS=6.5`
    - `INITIAL_INGEST_LIMIT=15`
    - `AUTO_INGEST_ON_EMPTY=true`
@@ -103,13 +102,12 @@ docker compose up --build
    - `CF_ACCOUNT_ID=<your_cloudflare_account_id>`
    - `CF_API_TOKEN=<your_cloudflare_workers_ai_token>`
    - `CF_EMBEDDING_MODEL=@cf/baai/bge-small-en-v1.5`
-   - Plus `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `ADMIN_INGEST_KEY`.
+   - Plus `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`.
 
 ---
 
 ## GitHub Actions Keep-Alive (Neo4j AuraDB Free)
 Neo4j AuraDB Free pauses after 3 days of inactivity. `.github/workflows/keepalive.yml` pings `POST /api/keepalive` daily at `06:00 UTC` (`0 6 * * *`).
 
-Add these two repository secrets in **GitHub Settings → Secrets and variables → Actions**:
+Add this repository secret in **GitHub Settings → Secrets and variables → Actions**:
 - `APP_URL`: Your deployed base URL without trailing slash (e.g., `https://your-space.ms.show`)
-- `ADMIN_INGEST_KEY`: Must match your server's `ADMIN_INGEST_KEY`

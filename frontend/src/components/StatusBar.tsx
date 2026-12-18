@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Cpu,
   Database,
-  KeyRound,
   RefreshCw,
   X,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ export function StatusBar({
 }: StatusBarProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [maxArticles, setMaxArticles] = useState(15);
-  const [adminKey, setAdminKey] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -44,7 +42,7 @@ export function StatusBar({
     setSubmitting(true);
     setErrorMsg(null);
     try {
-      await api.triggerIngest(maxArticles, adminKey);
+      await api.triggerIngest(maxArticles);
       setPopoverOpen(false);
       onIngestStarted();
     } catch (err) {
@@ -189,20 +187,6 @@ export function StatusBar({
                       <span>30</span>
                       <span>40</span>
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 flex items-center gap-1 text-xs text-slate-300">
-                      <KeyRound className="h-3 w-3 text-slate-400" />
-                      <span>Admin Key (if configured)</span>
-                    </label>
-                    <input
-                      type="password"
-                      value={adminKey}
-                      onChange={(e) => setAdminKey(e.target.value)}
-                      placeholder="X-Admin-Key"
-                      className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none"
-                    />
                   </div>
 
                   {errorMsg && (

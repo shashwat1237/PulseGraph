@@ -12,5 +12,4 @@ jobs:
     steps:
       - name: Ping PulseGraph Keep-Alive Endpoint
         run: |
-          curl -fsS -X POST "${{ secrets.APP_URL }}/api/keepalive" \
-            -H "X-Admin-Key: ${{ secrets.ADMIN_INGEST_KEY }}"
+          curl -fsS -X POST "${{ secrets.APP_URL }}/api/keepalive"
